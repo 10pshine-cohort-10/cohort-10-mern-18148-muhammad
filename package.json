@@ -1,0 +1,22 @@
+{
+  "name": "cohort-10-mern-18148-muhammad",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Full-stack Notes App - Node.js, React, PostgreSQL",
+  "scripts": {
+    "prepare": "husky install",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^18.4.4",
+    "@commitlint/config-conventional": "^18.4.4",
+    "husky": "^8.0.3",
+    "lint-staged": "^15.2.0",
+    "prettier": "^3.2.0"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx,json,css,md}": [
+      "prettier --write"
+    ]
+  }
+}
