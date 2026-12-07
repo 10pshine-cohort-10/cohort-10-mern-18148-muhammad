@@ -14,7 +14,7 @@ notes-app/
 ├── backend/    # Express API (layered: routes → controllers → services → repositories)
 ├── frontend/   # React app (Vite)
 ├── docs/       # Database, SonarQube and API documentation
-└── .github/    # PR template and CI workflows
+└── .github/    # PR template (CI workflows are added in PR-18)
 ```
 
 ## Branching model (simplified Git Flow)

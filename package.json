@@ -5,7 +5,9 @@
   "description": "Full-stack Notes App - Node.js, React, PostgreSQL",
   "scripts": {
     "prepare": "husky install",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "lint": "prettier --check .",
+    "test": "node -e \"console.log('No tests yet - added in PR-09 and PR-16')\""
   },
   "devDependencies": {
     "@commitlint/cli": "^18.4.4",
