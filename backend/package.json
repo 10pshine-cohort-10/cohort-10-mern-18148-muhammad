@@ -11,7 +11,7 @@
     "test": "cross-env NODE_ENV=test mocha"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "dependencies": {
     "cookie-parser": "^1.4.7",

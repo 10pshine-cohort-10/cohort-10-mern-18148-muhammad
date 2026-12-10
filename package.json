@@ -6,8 +6,9 @@
   "scripts": {
     "prepare": "husky install",
     "format": "prettier --write .",
-    "lint": "prettier --check .",
-    "test": "node -e \"console.log('No tests yet - added in PR-09 and PR-16')\""
+    "format:check": "prettier --check .",
+    "lint": "npm run format:check && npm --prefix backend run lint",
+    "test": "npm --prefix backend test"
   },
   "devDependencies": {
     "@commitlint/cli": "^18.4.4",

@@ -43,7 +43,7 @@ const buildFileTarget = (level) => ({
     dateFormat: 'yyyy-MM-dd',
     size: '10m',
     mkdir: true,
-    limit: { count: 14 },
+    limit: { count: 14, removeOtherLogFiles: true },
   },
 });
 

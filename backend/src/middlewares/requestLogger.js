@@ -15,9 +15,9 @@ const requestLogger = pinoHttp({
   // 5xx -> Error,4xx-> warn and othe code status -> info
 
   customLogLevel: (_req, res, err) => {
-    if (err || res.statusCode >= 500) return 'Error';
-    if (res.statusCode >= 400) return 'Warn';
-    return 'Info';
+    if (err || res.statusCode >= 500) return 'error';
+    if (res.statusCode >= 400) return 'warn';
+    return 'info';
   },
 
   customSuccessMessage: (req, res) =>
