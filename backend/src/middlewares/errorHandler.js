@@ -1,11 +1,5 @@
-
 const logger = require('../utils/logger');
-const {
-  AppError,
-  ValidationError,
-  UnauthorizedError,
-  ConflictError,
-} = require('../utils/errors');
+const { AppError, ValidationError, UnauthorizedError, ConflictError } = require('../utils/errors');
 
 const JWT_ERRORS = ['JsonWebTokenError', 'TokenExpiredError', 'NotBeforeError'];
 
@@ -13,32 +7,32 @@ const JWT_ERRORS = ['JsonWebTokenError', 'TokenExpiredError', 'NotBeforeError'];
 const normalizeError = (err) => {
   if (err instanceof AppError) return err;
 
-  if (err?.code === 'ER_DUP_ENTRY') return new ConflictError();
+  // Handle MySQL and PostgreSQL duplicate entry errors.
+  if (['ER_DUP_ENTRY', '23505'].includes(err?.code)) {
+    return new ConflictError();
+  }
 
+  // Handle JWT authentication errors.
   if (JWT_ERRORS.includes(err?.name)) {
     return new UnauthorizedError('Invalid or expired token');
   }
 
+  // Handle malformed JSON requests.
   if (err?.type === 'entity.parse.failed') {
     return new ValidationError('Malformed JSON body');
   }
 
+  // Handle oversized request bodies.
   if (err?.type === 'entity.too.large') {
-    return new AppError(
-      'Request body is too large',
-      413,
-      'PAYLOAD_TOO_LARGE'
-    );
+    return new AppError('Request body is too large', 413, 'PAYLOAD_TOO_LARGE');
   }
 
+  // Handle unsupported charset and content encoding.
   if (['charset.unsupported', 'encoding.unsupported'].includes(err?.type)) {
-    return new AppError(
-      'Unsupported media type',
-      415,
-      'UNSUPPORTED_MEDIA_TYPE'
-    );
+    return new AppError('Unsupported media type', 415, 'UNSUPPORTED_MEDIA_TYPE');
   }
 
+  // Handle unexpected errors.
   return new AppError('Something went wrong', 500, 'INTERNAL_ERROR');
 };
 
@@ -50,7 +44,7 @@ const errorHandler = (err, req, res, next) => {
   const log = req.log || logger;
 
   if (error.statusCode >= 500) {
-    // Pick fields on purpose: MySQL errors carry the SQL (with user data).
+    // Pick fields on purpose: database errors may contain sensitive information.
     const safeErr = {
       type: err?.name,
       code: err?.code,
@@ -60,9 +54,13 @@ const errorHandler = (err, req, res, next) => {
 
     log.error({ err: safeErr, requestId: req.id }, 'Request failed');
   } else {
-    // No raw message here: JSON parse errors can quote the request body.
+    // Never log raw parser messages because they may contain request body data.
     log.warn(
-      { code: error.code, statusCode: error.statusCode, requestId: req.id },
+      {
+        code: error.code,
+        statusCode: error.statusCode,
+        requestId: req.id,
+      },
       'Request rejected'
     );
   }
