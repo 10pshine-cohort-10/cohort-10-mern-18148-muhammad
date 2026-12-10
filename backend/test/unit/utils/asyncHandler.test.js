@@ -1,26 +1,20 @@
-const { EventEmitter } = require('events');
 const sinon = require('sinon');
 const { expect } = require('chai');
-const registerProcessHandlers = require('../../../src/utils/processHandlers');
+const asyncHandler = require('../../../src/utils/asyncHandler');
 
-describe('processHandlers', () => {
-  let clock;
-  beforeEach(() => {
-    clock = sinon.useFakeTimers();
+describe('asyncHandler', () => {
+  it('forwards a rejected promise to next()', async () => {
+    const error = new Error('boom');
+    const next = sinon.spy();
+    await asyncHandler(async () => {
+      throw error;
+    })({}, {}, next);
+    expect(next.calledOnceWithExactly(error)).to.equal(true);
   });
-  afterEach(() => clock.restore());
 
-  ['unhandledRejection', 'uncaughtException'].forEach((event) => {
-    it(`closes the server and exits with 1 on ${event}`, () => {
-      const proc = new EventEmitter();
-      proc.exit = sinon.spy();
-      const server = { close: sinon.stub().yields() };
-
-      registerProcessHandlers(server, proc);
-      proc.emit(event, new Error('boom'));
-
-      expect(server.close.calledOnce).to.equal(true);
-      expect(proc.exit.calledWith(1)).to.equal(true);
-    });
+  it('does not call next() on success', async () => {
+    const next = sinon.spy();
+    await asyncHandler(async () => 'ok')({}, {}, next);
+    expect(next.called).to.equal(false);
   });
 });
