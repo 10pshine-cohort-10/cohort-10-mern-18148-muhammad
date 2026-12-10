@@ -42,6 +42,8 @@ const config = Object.freeze({
   port: toPositiveInt('PORT'),
   nodeEnv: process.env.NODE_ENV,
   logLevel: process.env.LOG_LEVEL || 'info',
+  logToFile: process.env.LOG_TO_FILE !== 'false',
+  logDir: process.env.LOG_DIR || 'logs',
   clientUrl: process.env.CLIENT_URL,
   db: Object.freeze({
     host: process.env.DB_HOST,
