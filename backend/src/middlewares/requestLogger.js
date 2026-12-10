@@ -1,8 +1,23 @@
 // @ts-check
 
 const { randomUUID } = require('crypto');
+const { URL } = require('url');
 const pinoHttp = require('pino-http');
 const logger = require('../utils/logger');
+
+/**
+ * Returns only the pathname, excluding query parameters.
+ *
+ * @param {string} url
+ * @returns {string}
+ */
+const sanitizeUrl = (url) => {
+  try {
+    return new URL(url, 'http://localhost').pathname;
+  } catch {
+    return '/';
+  }
+};
 
 /**
  * Determines the log level based on the HTTP response.
@@ -32,10 +47,10 @@ const requestLogger = pinoHttp({
   customLogLevel,
 
   customSuccessMessage: (req, res) =>
-    `${req.method} ${req.originalUrl || req.url} ${res.statusCode}`,
+    `${req.method} ${sanitizeUrl(req.originalUrl || req.url)} ${res.statusCode}`,
 
   customErrorMessage: (req, res) =>
-    `${req.method} ${req.originalUrl || req.url} ${res.statusCode} failed`,
+    `${req.method} ${sanitizeUrl(req.originalUrl || req.url)} ${res.statusCode} failed`,
 
   // userId is only set after authentication (PR-06).
   // Read it when the response finishes.
@@ -48,7 +63,7 @@ const requestLogger = pinoHttp({
     req: (req) => ({
       id: req.id,
       method: req.method,
-      url: req.originalUrl || req.url,
+      url: sanitizeUrl(req.originalUrl || req.url),
     }),
     res: (res) => ({
       statusCode: res.statusCode,
