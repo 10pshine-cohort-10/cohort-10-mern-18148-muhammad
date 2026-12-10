@@ -36,7 +36,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the full workflow.
 
 ```bash
 git clone https://github.com/muhammadachar435/cohort-10-mern-18148-muhammad.git
-cd notes-app
+cd cohort-10-mern-18148-muhammad
 npm install        # installs Husky git hooks, commitlint, lint-staged, Prettier
 ```
 
