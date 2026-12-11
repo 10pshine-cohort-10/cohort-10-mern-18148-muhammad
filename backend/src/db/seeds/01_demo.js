@@ -11,7 +11,8 @@ const BCRYPT_COST = 10;
  */
 exports.seed = async (knex) => {
   // Checks the selected knex config, so `--env production` is blocked too.
-  if (!knex.client.config.allowDemoSeed) {
+
+  if (process.env.NODE_ENV === 'production' || !knex.client.config.allowDemoSeed) {
     throw new Error('Demo seed is allowed only in development');
   }
 
