@@ -1,0 +1,44 @@
+{
+  "name": "notes-app-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Notes App REST API (Express, PostgreSQL)",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "lint": "eslint src test",
+    "test": "cross-env NODE_ENV=test mocha",
+    "migrate": "knex migrate:latest",
+    "migrate:rollback": "knex migrate:rollback",
+    "migrate:status": "knex migrate:status",
+    "migrate:test": "cross-env NODE_ENV=test knex migrate:latest",
+    "seed": "knex seed:run"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "knex": "^3.3.0",
+    "pg": "^8.23.1",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "pino-roll": "^4.0.0"
+  },
+  "devDependencies": {
+    "chai": "^4.5.0",
+    "cross-env": "^7.0.3",
+    "eslint": "^8.57.1",
+    "eslint-plugin-n": "^16.6.2",
+    "mocha": "^10.7.3",
+    "nodemon": "^3.1.7",
+    "pino-pretty": "^13.2.0",
+    "sinon": "^22.1.0",
+    "supertest": "^7.0.0"
+  }
+}
