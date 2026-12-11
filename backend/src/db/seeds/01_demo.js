@@ -9,10 +9,10 @@ const BCRYPT_COST = 10;
  * it replaces the demo user (their notes are removed by ON DELETE CASCADE)
  * and never touches other users.
  */
-
 exports.seed = async (knex) => {
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error('Refusing to seed demo data in production');
+  // Checks the selected knex config, so `--env production` is blocked too.
+  if (!knex.client.config.allowDemoSeed) {
+    throw new Error('Demo seed is allowed only in development');
   }
 
   await knex('users').whereRaw('LOWER(email)=?', [DEMO_EMAIL]).del();

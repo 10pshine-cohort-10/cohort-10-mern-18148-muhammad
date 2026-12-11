@@ -27,6 +27,8 @@ module.exports = {
     ...base,
     connection: buildConnection(config.db.name),
     pool: { min: 2, max: 10 },
+    // Demo data may only be seeded in development.
+    allowDemoSeed: true,
   },
   test: {
     ...base,
