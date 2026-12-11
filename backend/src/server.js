@@ -12,15 +12,17 @@ const start = () => {
   const app = require('./app');
   const logger = require('./utils/logger');
   const registerProcessHandlers = require('./utils/processHandlers');
+  const { testConnection, closeConnection } = require('./db/connection');
 
   const server = app.listen(config.port, () => {
-    logger.info({ port: config.port, env: config.nodeEnv }, 'Server started');
+    logger.info({ port: config.port, env: config.nodeEnv }, 'Server started', testConnection());
   });
 
   registerProcessHandlers(server);
   const shutdown = (signal) => {
     logger.info({ signal }, 'Shutdown signal received, closing Server');
-    server.close(() => {
+    server.close(async () => {
+      await closeConnection();
       logger.info('Server Closed');
     });
   };
