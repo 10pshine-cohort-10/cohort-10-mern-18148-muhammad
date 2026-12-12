@@ -15,13 +15,15 @@ Start the backend too (`cd backend && npm run dev`). Open the app at **http://lo
 (not `127.0.0.1`): the API only accepts that exact origin, and the login cookie only works
 between `localhost` addresses.
 
-| Command             | What it does                                  |
-| ------------------- | --------------------------------------------- |
-| `npm run dev`       | Dev server with hot reload (port 5173, fixed) |
-| `npm run build`     | Type-check, then production build             |
-| `npm run preview`   | Serve the production build locally            |
-| `npm run typecheck` | TypeScript check only (no output)             |
-| `npm run lint`      | ESLint (TypeScript + React + hooks)           |
+| Command                 | What it does                                   |
+| ----------------------- | ---------------------------------------------- |
+| `npm run dev`           | Dev server with hot reload (port 5173, fixed)  |
+| `npm run build`         | Type-check, then production build into `dist/` |
+| `npm run preview`       | Serve the production build locally             |
+| `npm run typecheck`     | TypeScript check only (no output)              |
+| `npm run lint`          | ESLint (TypeScript + React + hooks)            |
+| `npm test`              | Jest + React Testing Library                   |
+| `npm run test:coverage` | Tests with coverage (`coverage/lcov.info`)     |
 
 ## Environment
 

@@ -1,4 +1,5 @@
 import axios, { type AxiosError } from 'axios';
+import { getErrorStatus } from '../utils/getErrorMessage';
 import { getAccessToken, notifySessionExpired, setAccessToken } from './tokenStore';
 
 declare module 'axios' {
@@ -61,7 +62,7 @@ const refreshForRetry = (): Promise<string> => {
   if (!retryRefreshPromise) {
     retryRefreshPromise = refreshAccessToken()
       .catch((refreshError: unknown) => {
-        if (axios.isAxiosError(refreshError) && refreshError.response?.status === 401) {
+        if (getErrorStatus(refreshError) === 401) {
           setAccessToken(null);
           notifySessionExpired();
         }
