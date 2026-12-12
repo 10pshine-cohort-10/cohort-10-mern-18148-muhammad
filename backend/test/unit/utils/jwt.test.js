@@ -1,10 +1,33 @@
+// @ts-check
+
 const { expect } = require('chai');
 const jwt = require('../../../src/utils/jwt');
 
+/**
+ * @typedef {Object} UserFixture
+ * @property {number} id
+ * @property {string} email
+ */
+
+/**
+ * @typedef {Object} AccessTokenPayload
+ * @property {string} sub
+ * @property {string} email
+ * @property {number} [iat]
+ * @property {number} [exp]
+ */
+
 describe('jwt utils', () => {
   it('access token round-trips id and email', () => {
-    const token = jwt.signAccessToken({ id: 7, email: 'a@b.com' });
+    /** @type {UserFixture} */
+    const user = {
+      id: 7,
+      email: 'a@b.com',
+    };
 
+    const token = jwt.signAccessToken(user);
+
+    /** @type {AccessTokenPayload} */
     const payload = jwt.verifyAccessToken(token);
 
     expect(payload.sub).to.equal('7');
@@ -12,7 +35,13 @@ describe('jwt utils', () => {
   });
 
   it('an access token cannot be used as a refresh token (different secrets)', () => {
-    const token = jwt.signAccessToken({ id: 7, email: 'a@b.com' });
+    /** @type {UserFixture} */
+    const user = {
+      id: 7,
+      email: 'a@b.com',
+    };
+
+    const token = jwt.signAccessToken(user);
 
     expect(() => jwt.verifyRefreshToken(token)).to.throw();
   });
