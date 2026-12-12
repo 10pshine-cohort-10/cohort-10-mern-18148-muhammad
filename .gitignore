@@ -32,3 +32,5 @@ Thumbs.db
 # Test / cache
 .cache/
 .eslintcache
+
+backend/cj*.txt
