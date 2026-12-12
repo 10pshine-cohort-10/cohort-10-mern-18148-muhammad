@@ -1,5 +1,14 @@
 @import 'tailwindcss';
 
+/* Theme: change the brand colour here and every screen follows. */
+@theme {
+  --color-brand-100: var(--color-indigo-100);
+  --color-brand-200: var(--color-indigo-200);
+  --color-brand-600: var(--color-indigo-600);
+  --color-brand-700: var(--color-indigo-700);
+  --color-brand-800: var(--color-indigo-800);
+}
+
 html,
 body,
 #root {

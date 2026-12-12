@@ -1,6 +1,6 @@
 // The access token lives only in memory: it is gone when the tab closes or reloads, and no
 // script injected into the page can read it from localStorage. Staying logged in across
-// reloads is done by the httpOnly refresh cookie (see AuthContext in PR-11).
+// reloads is done by the httpOnly refresh cookie (see context/AuthContext.jsx).
 
 let accessToken = null;
 const sessionExpiredListeners = new Set();

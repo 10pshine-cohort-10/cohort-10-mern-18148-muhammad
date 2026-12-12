@@ -37,17 +37,19 @@ Never put a secret in a `VITE_` variable.
 src/
 ├── api/          client.js (axios + token refresh), tokenStore.js
 ├── components/   common/ (ErrorBoundary, ...), layout/, notes/, editor/
-├── context/      AuthContext (PR-11)
+├── context/      AuthContext
 ├── hooks/        useAuth, useNotes, useDebounce
 ├── layouts/      MainLayout
 ├── pages/        one file per route
-├── routes/       AppRoutes (ProtectedRoute / PublicRoute in PR-11)
+├── routes/       AppRoutes, ProtectedRoute, PublicRoute
 ├── schemas/      form validation (zod)
 ├── utils/        getErrorMessage, ...
 └── __tests__/    tests (set up in PR-16)
 ```
 
 ## How login works
+
+- On app load, `AuthContext` calls `/auth/refresh` then `/auth/me` to restore the session.
 
 - After login the server returns an **access token** (15 minutes). It is kept **in memory only**
   (`api/tokenStore.js`), never in `localStorage`.
