@@ -10,6 +10,9 @@ const defaults = {
   JWT_ACCESS_SECRET: 'test_access_secret',
   JWT_REFRESH_SECRET: 'test_refresh_secret',
   CLIENT_URL: 'http://localhost:5173',
+  // High limits so ordinary tests never hit 429; rate limiting has its own tests.
+  RATE_LIMIT_MAX: '100000',
+  AUTH_RATE_LIMIT_MAX: '100000',
 };
 
 Object.entries(defaults).forEach(([key, value]) => {
