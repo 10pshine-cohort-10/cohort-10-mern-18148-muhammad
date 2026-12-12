@@ -1,7 +1,13 @@
 import { Link } from 'react-router-dom';
 
+interface PlaceholderPageProps {
+  title: string;
+  description: string;
+  links?: { to: string; label: string }[];
+}
+
 /** Temporary body for pages that are built in later PRs. Delete when the last page is real. */
-export default function PlaceholderPage({ title, description, links = [] }) {
+export default function PlaceholderPage({ title, description, links = [] }: PlaceholderPageProps) {
   return (
     <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center gap-4 px-6 py-12">
       <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>

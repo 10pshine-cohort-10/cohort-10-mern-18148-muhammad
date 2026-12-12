@@ -1,5 +1,12 @@
-import axios from 'axios';
-import { getAccessToken, notifySessionExpired, setAccessToken } from './tokenStore.js';
+import axios, { type AxiosError } from 'axios';
+import { getAccessToken, notifySessionExpired, setAccessToken } from './tokenStore';
+
+declare module 'axios' {
+  interface InternalAxiosRequestConfig {
+    /** Set once a request has been retried after a token refresh (never retried twice). */
+    _retried?: boolean;
+  }
+}
 
 const baseURL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
@@ -13,17 +20,17 @@ const refreshClient = axios.create({ baseURL, withCredentials: true });
 // These endpoints answer 401 for reasons a refresh cannot fix (wrong password, no cookie).
 const NO_REFRESH_URLS = ['/auth/login', '/auth/signup', '/auth/refresh'];
 
-let refreshPromise = null;
+let refreshPromise: Promise<string> | null = null;
 
 /**
  * Asks the server for a new access token using the refresh cookie and stores it.
  * Calls made while a refresh is already running share that one request, so ten parallel
  * 401 responses cause one refresh, not ten.
  */
-export const refreshAccessToken = () => {
+export const refreshAccessToken = (): Promise<string> => {
   if (!refreshPromise) {
     refreshPromise = refreshClient
-      .post('/auth/refresh')
+      .post<{ data: { accessToken: string } }>('/auth/refresh')
       .then((response) => {
         const { accessToken } = response.data.data;
         setAccessToken(accessToken);
@@ -42,7 +49,7 @@ client.interceptors.request.use((config) => {
   return config;
 });
 
-let retryRefreshPromise = null;
+let retryRefreshPromise: Promise<string> | null = null;
 
 /**
  * The refresh used when a normal request got 401. It is shared like refreshAccessToken(), and
@@ -50,11 +57,11 @@ let retryRefreshPromise = null;
  * is over, so the token is cleared and listeners are told one time (not once per request).
  * A network error is not a refusal: the user stays logged in and can try again.
  */
-const refreshForRetry = () => {
+const refreshForRetry = (): Promise<string> => {
   if (!retryRefreshPromise) {
     retryRefreshPromise = refreshAccessToken()
-      .catch((refreshError) => {
-        if (refreshError.response && refreshError.response.status === 401) {
+      .catch((refreshError: unknown) => {
+        if (axios.isAxiosError(refreshError) && refreshError.response?.status === 401) {
           setAccessToken(null);
           notifySessionExpired();
         }
@@ -69,7 +76,7 @@ const refreshForRetry = () => {
 
 client.interceptors.response.use(
   (response) => response,
-  async (error) => {
+  async (error: AxiosError) => {
     const original = error.config;
     const status = error.response && error.response.status;
     const skipRefresh = !original || NO_REFRESH_URLS.some((url) => original.url?.endsWith(url));

@@ -1,10 +1,10 @@
 import { Route, Routes } from 'react-router-dom';
-import DashboardPage from '../pages/DashboardPage.jsx';
-import LoginPage from '../pages/LoginPage.jsx';
-import NoteEditorPage from '../pages/NoteEditorPage.jsx';
-import NotFound from '../pages/NotFound.jsx';
-import ProfilePage from '../pages/ProfilePage.jsx';
-import SignupPage from '../pages/SignupPage.jsx';
+import DashboardPage from '../pages/DashboardPage';
+import LoginPage from '../pages/LoginPage';
+import NoteEditorPage from '../pages/NoteEditorPage';
+import NotFound from '../pages/NotFound';
+import ProfilePage from '../pages/ProfilePage';
+import SignupPage from '../pages/SignupPage';
 
 // Route protection (logged-in only / logged-out only) is added with the auth state in PR-11.
 export default function AppRoutes() {

@@ -1,18 +1,26 @@
-import { Component } from 'react';
+import { Component, type ErrorInfo, type ReactNode } from 'react';
+
+interface ErrorBoundaryProps {
+  children: ReactNode;
+}
+
+interface ErrorBoundaryState {
+  error: Error | null;
+}
 
 /**
  * Catches errors thrown while rendering any child component and shows a friendly screen
  * instead of a blank page. (It cannot catch errors in event handlers or async code; those
  * are handled where they happen, with a toast.)
  */
-export default class ErrorBoundary extends Component {
-  state = { error: null };
+export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
+  state: ErrorBoundaryState = { error: null };
 
-  static getDerivedStateFromError(error) {
+  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
     return { error };
   }
 
-  componentDidCatch(error, info) {
+  componentDidCatch(error: Error, info: ErrorInfo) {
     // Real error reporting (for example Sentry) would be hooked in here.
     console.error('Unhandled UI error:', error, info.componentStack);
   }

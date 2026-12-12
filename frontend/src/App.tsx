@@ -1,6 +1,6 @@
 import { Toaster } from 'react-hot-toast';
-import ErrorBoundary from './components/common/ErrorBoundary.jsx';
-import AppRoutes from './routes/AppRoutes.jsx';
+import ErrorBoundary from './components/common/ErrorBoundary';
+import AppRoutes from './routes/AppRoutes';
 
 export default function App() {
   return (

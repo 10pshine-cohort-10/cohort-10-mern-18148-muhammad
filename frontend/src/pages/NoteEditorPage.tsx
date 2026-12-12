@@ -1,5 +1,5 @@
 import { useParams } from 'react-router-dom';
-import PlaceholderPage from '../components/common/PlaceholderPage.jsx';
+import PlaceholderPage from '../components/common/PlaceholderPage';
 
 // One page serves both /notes/new and /notes/:id.
 export default function NoteEditorPage() {
