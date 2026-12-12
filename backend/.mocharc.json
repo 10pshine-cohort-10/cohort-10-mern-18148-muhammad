@@ -1,0 +1,10 @@
+{
+  "spec": "test/**/*.test.js",
+  "recursive": true,
+  "timeout": 5000,
+  "require": [
+    "./test/helpers/setupEnv.js",
+    "./test/helpers/chaiSetup.js",
+    "./test/helpers/rootHooks.js"
+  ]
+}
