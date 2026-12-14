@@ -38,6 +38,7 @@
     "pino-http": "^11.0.0",
     "pino-roll": "^4.0.0",
     "sanitize-html": "^2.18.2",
+    "socket.io": "^4.8.4",
     "swagger-jsdoc": "^6.3.0",
     "swagger-ui-express": "^5.0.1"
   },

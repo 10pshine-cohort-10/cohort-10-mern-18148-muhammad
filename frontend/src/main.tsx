@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import App from './App';
 import { AuthProvider } from './context/AuthContext';
+import { SocketProvider } from './context/SocketContext';
 import './index.css';
 
 // A "data router" is needed for useBlocker (unsaved changes). The pages are still declared
@@ -12,7 +13,9 @@ const router = createBrowserRouter([
     path: '*',
     element: (
       <AuthProvider>
-        <App />
+        <SocketProvider>
+          <App />
+        </SocketProvider>
       </AuthProvider>
     ),
   },
