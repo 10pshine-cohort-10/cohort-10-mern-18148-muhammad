@@ -16,6 +16,6 @@ export default function Spinner({ label = 'Loading', fullScreen = false }: Spinn
 
   if (!fullScreen) return spinner;
   return (
-    <div className="flex min-h-screen items-center justify-center text-indigo-600">{spinner}</div>
+    <div className="flex min-h-screen items-center justify-center text-brand-600">{spinner}</div>
   );
 }

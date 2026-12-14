@@ -25,7 +25,7 @@ export default function Input({ label, error, trailing, ...props }: InputProps) 
           id={id}
           aria-invalid={error ? 'true' : 'false'}
           aria-describedby={error ? errorId : undefined}
-          className={`block w-full rounded-md border bg-white px-3 py-2 text-base focus:outline-2 focus:outline-indigo-600 ${
+          className={`block w-full rounded-md border bg-white px-3 py-2 text-base focus:outline-2 focus:outline-brand-600 ${
             error ? 'border-red-500' : 'border-slate-300'
           } ${trailing ? 'pr-16' : ''}`}
           {...props}
