@@ -1,0 +1,16 @@
+export default function Spinner({ label = 'Loading', fullScreen = false }) {
+  const spinner = (
+    <span role="status" className="inline-flex items-center">
+      <span
+        aria-hidden="true"
+        className="size-5 animate-spin rounded-full border-2 border-current border-t-transparent"
+      />
+      <span className="sr-only">{label}</span>
+    </span>
+  );
+
+  if (!fullScreen) return spinner;
+  return (
+    <div className="flex min-h-screen items-center justify-center text-brand-600">{spinner}</div>
+  );
+}
