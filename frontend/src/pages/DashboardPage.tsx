@@ -12,6 +12,7 @@ import NoteList, { NoteListSkeleton } from '../components/notes/NoteList';
 import Pagination from '../components/notes/Pagination';
 import { useCurrentUser } from '../hooks/useAuth';
 import { useNotes } from '../hooks/useNotes';
+import { useSocketEvent } from '../hooks/useSocket';
 import type { Note, NoteFilters } from '../types/note';
 import { getErrorMessage } from '../utils/getErrorMessage';
 import { readFilters, toApiQuery, toSearchParams } from '../utils/noteFilters';
@@ -44,6 +45,11 @@ export default function DashboardPage() {
     toApiQuery(filters, page)
   );
   const [noteToDelete, setNoteToDelete] = useState<Note | null>(null);
+
+  // Live updates: reload the list when a note changes in another tab or on another device.
+  useSocketEvent('note:created', refetch);
+  useSocketEvent('note:updated', refetch);
+  useSocketEvent('note:deleted', refetch);
 
   const total = meta?.total ?? 0;
   // A page past the end (for example after deleting its last note) is not "no notes".
