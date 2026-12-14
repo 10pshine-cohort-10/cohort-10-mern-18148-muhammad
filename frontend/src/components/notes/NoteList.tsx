@@ -1,19 +1,16 @@
 import type { Note } from '../../types/note';
-import NoteCard from './NoteCard';
+import NoteCard, { type NoteCardProps } from './NoteCard';
 
 const grid = 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3';
 
-interface NoteListProps {
-  notes: Note[];
-  onDelete: (note: Note) => void;
-}
+type NoteListProps = Omit<NoteCardProps, 'note'> & { notes: Note[] };
 
-export default function NoteList({ notes, onDelete }: NoteListProps) {
+export default function NoteList({ notes, ...cardProps }: NoteListProps) {
   return (
     <ul className={grid}>
       {notes.map((note) => (
         <li key={note.id} className="min-w-0">
-          <NoteCard note={note} onDelete={onDelete} />
+          <NoteCard note={note} {...cardProps} />
         </li>
       ))}
     </ul>

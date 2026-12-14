@@ -5,12 +5,14 @@ import Button from '../components/common/Button';
 import { buttonClasses } from '../components/common/buttonClasses';
 import ConfirmDialog from '../components/common/ConfirmDialog';
 import EmptyState from '../components/common/EmptyState';
+import FilterBar from '../components/notes/FilterBar';
 import NoteList, { NoteListSkeleton } from '../components/notes/NoteList';
 import Pagination from '../components/notes/Pagination';
 import { useCurrentUser } from '../hooks/useAuth';
 import { useNotes } from '../hooks/useNotes';
-import type { Note } from '../types/note';
+import type { Note, NoteFilters } from '../types/note';
 import { getErrorMessage } from '../utils/getErrorMessage';
+import { readFilters, toApiQuery, toSearchParams } from '../utils/noteFilters';
 
 const createLink = (
   <Link to="/notes/new" className={buttonClasses()}>
@@ -20,10 +22,14 @@ const createLink = (
 
 export default function DashboardPage() {
   const user = useCurrentUser();
-  // The page number lives in the URL, so reload and the Back button keep it.
+  // Page, search, sort and dates live in the URL, so reload and the Back button keep them.
   const [searchParams, setSearchParams] = useSearchParams();
   const page = Math.max(1, Number.parseInt(searchParams.get('page') ?? '', 10) || 1);
-  const { notes, meta, loading, error, refetch, removeNote } = useNotes(page);
+  const filters = readFilters(searchParams);
+  const filtered = Boolean(filters.search || filters.from || filters.to);
+  const { notes, meta, loading, error, refetch, removeNote, togglePin } = useNotes(
+    toApiQuery(filters, page)
+  );
   const [noteToDelete, setNoteToDelete] = useState<Note | null>(null);
 
   const total = meta?.total ?? 0;
@@ -31,11 +37,24 @@ export default function DashboardPage() {
   const pageIsEmpty = !loading && !error && notes.length === 0 && total > 0;
 
   useEffect(() => {
-    if (pageIsEmpty && page > 1) {
-      const lastPage = Math.max(1, Math.min(page - 1, meta?.totalPages ?? page - 1));
-      setSearchParams({ page: String(lastPage) }, { replace: true });
+    if (pageIsEmpty && page > 1 && meta) {
+      const lastPage = Math.max(1, Math.min(page - 1, meta.totalPages));
+      setSearchParams(toSearchParams(readFilters(searchParams), lastPage), { replace: true });
     }
-  }, [pageIsEmpty, page, meta, setSearchParams]);
+  }, [pageIsEmpty, page, meta, searchParams, setSearchParams]);
+
+  // Any change of filters goes back to page 1. Typing does not fill the browser history.
+  const changeFilters = (changes: Partial<NoteFilters>) => {
+    setSearchParams(toSearchParams({ ...filters, ...changes }), { replace: 'search' in changes });
+  };
+
+  const handleTogglePin = async (note: Note) => {
+    try {
+      await togglePin(note);
+    } catch (pinError) {
+      toast.error(getErrorMessage(pinError, 'Could not pin the note.'));
+    }
+  };
 
   const confirmDelete = async () => {
     if (!noteToDelete) return;
@@ -62,10 +81,21 @@ export default function DashboardPage() {
         </div>
       );
     }
+    if (total === 0 && filtered) {
+      const title = filters.search ? `No results for "${filters.search}"` : 'No results';
+      return <EmptyState title={title} description="Try a different search or date range." />;
+    }
     if (total === 0) {
       return <EmptyState title="No notes yet" description="Create your first one." />;
     }
-    return <NoteList notes={notes} onDelete={setNoteToDelete} />;
+    return (
+      <NoteList
+        notes={notes}
+        onDelete={setNoteToDelete}
+        onTogglePin={handleTogglePin}
+        highlight={filters.search}
+      />
+    );
   };
 
   return (
@@ -75,11 +105,17 @@ export default function DashboardPage() {
           <h1 className="text-2xl font-semibold tracking-tight">My notes</h1>
           <p className="text-sm break-words text-slate-600">
             Welcome, {user.name}.
-            {!loading && !error && ` You have ${total} ${total === 1 ? 'note' : 'notes'}.`}
+            {!loading &&
+              !error &&
+              (filtered
+                ? ` ${total} matching ${total === 1 ? 'note' : 'notes'}.`
+                : ` You have ${total} ${total === 1 ? 'note' : 'notes'}.`)}
           </p>
         </div>
         {createLink}
       </div>
+
+      <FilterBar filters={filters} onChange={changeFilters} />
 
       {renderNotes()}
 
@@ -87,7 +123,7 @@ export default function DashboardPage() {
         <Pagination
           page={page}
           totalPages={meta?.totalPages ?? 1}
-          onChange={(next) => setSearchParams({ page: String(next) })}
+          onChange={(next) => setSearchParams(toSearchParams(filters, next))}
         />
       )}
 
