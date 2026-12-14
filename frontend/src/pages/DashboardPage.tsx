@@ -6,6 +6,7 @@ import { buttonClasses } from '../components/common/buttonClasses';
 import ConfirmDialog from '../components/common/ConfirmDialog';
 import EmptyState from '../components/common/EmptyState';
 import FilterBar from '../components/notes/FilterBar';
+import ImportExportMenu from '../components/notes/ImportExportMenu';
 import NoteList, { NoteListSkeleton } from '../components/notes/NoteList';
 import Pagination from '../components/notes/Pagination';
 import { useCurrentUser } from '../hooks/useAuth';
@@ -15,10 +16,20 @@ import { getErrorMessage } from '../utils/getErrorMessage';
 import { readFilters, toApiQuery, toSearchParams } from '../utils/noteFilters';
 
 const createLink = (
-  <Link to="/notes/new" className={buttonClasses()}>
-    Create Note
+  <Link
+    to="/notes/new"
+    className={`${buttonClasses()} shadow-md shadow-indigo-900/20 transition hover:-translate-y-0.5`}
+  >
+    + Create Note
   </Link>
 );
+
+const getGreeting = () => {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 18) return 'Good afternoon';
+  return 'Good evening';
+};
 
 export default function DashboardPage() {
   const user = useCurrentUser();
@@ -98,24 +109,42 @@ export default function DashboardPage() {
     );
   };
 
+  const countLabel = `${total} ${filtered ? 'matching ' : ''}${total === 1 ? 'note' : 'notes'}`;
+
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight">My notes</h1>
-          <p className="text-sm break-words text-slate-600">
-            Welcome, {user.name}.
-            {!loading &&
-              !error &&
-              (filtered
-                ? ` ${total} matching ${total === 1 ? 'note' : 'notes'}.`
-                : ` You have ${total} ${total === 1 ? 'note' : 'notes'}.`)}
-          </p>
+      {/* Welcome banner */}
+      <section className="mb-6 overflow-hidden rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 p-6 text-white shadow-lg sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-indigo-100">{getGreeting()} 👋</p>
+            <h1 className="mt-1 text-2xl font-bold tracking-tight break-words sm:text-3xl">
+              Welcome back, {user.name}
+            </h1>
+            <p className="mt-2 text-sm text-indigo-100">
+              Capture ideas, keep them organised, and find them fast.
+            </p>
+            {!loading && !error && (
+              <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-sm font-medium backdrop-blur">
+                <span className="h-2 w-2 rounded-full bg-emerald-300" aria-hidden="true" />
+                {countLabel}
+              </span>
+            )}
+          </div>
+          {createLink}
         </div>
-        {createLink}
-      </div>
+      </section>
 
-      <FilterBar filters={filters} onChange={changeFilters} />
+      {/* Search, filters and import/export in one card */}
+      <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold tracking-wide text-slate-500 uppercase">
+            Find & manage
+          </h2>
+          <ImportExportMenu onImported={refetch} />
+        </div>
+        <FilterBar filters={filters} onChange={changeFilters} />
+      </section>
 
       {renderNotes()}
 
