@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -18,9 +19,10 @@ import { readFilters, toApiQuery, toSearchParams } from '../utils/noteFilters';
 const createLink = (
   <Link
     to="/notes/new"
-    className={`${buttonClasses()} shadow-md shadow-indigo-900/20 transition hover:-translate-y-0.5`}
+    className={`${buttonClasses('secondary')} shadow-md shadow-indigo-900/20 transition hover:-translate-y-0.5`}
   >
-    + Create Note
+    <Plus className="h-4 w-4" aria-hidden="true" />
+    Create Note
   </Link>
 );
 
@@ -109,27 +111,22 @@ export default function DashboardPage() {
     );
   };
 
-  const countLabel = `${total} ${filtered ? 'matching ' : ''}${total === 1 ? 'note' : 'notes'}`;
-
   return (
     <>
-      {/* Welcome banner */}
+      {/* Banner: the heading and the welcome line keep their original text. */}
       <section className="mb-6 overflow-hidden rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 p-6 text-white shadow-lg sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-sm font-medium text-indigo-100">{getGreeting()} 👋</p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight break-words sm:text-3xl">
-              Welcome back, {user.name}
-            </h1>
-            <p className="mt-2 text-sm text-indigo-100">
-              Capture ideas, keep them organised, and find them fast.
+            <p className="text-sm font-medium text-indigo-100">{getGreeting()}</p>
+            <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">My notes</h1>
+            <p className="mt-2 text-sm break-words text-indigo-100">
+              Welcome, {user.name}.
+              {!loading &&
+                !error &&
+                (filtered
+                  ? ` ${total} matching ${total === 1 ? 'note' : 'notes'}.`
+                  : ` You have ${total} ${total === 1 ? 'note' : 'notes'}.`)}
             </p>
-            {!loading && !error && (
-              <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-sm font-medium backdrop-blur">
-                <span className="h-2 w-2 rounded-full bg-emerald-300" aria-hidden="true" />
-                {countLabel}
-              </span>
-            )}
           </div>
           {createLink}
         </div>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import * as notesApi from '../../api/notes.api';
+import { useNoteChangedElsewhere } from '../../hooks/useNoteChangedElsewhere';
 import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
 import type { Note } from '../../types/note';
 import { getErrorMessage, getFieldErrors } from '../../utils/getErrorMessage';
@@ -35,6 +36,8 @@ export default function NoteForm({ note }: { note?: Note }) {
     []
   );
   const { blocker, allowLeave } = useUnsavedChanges(hasChanges);
+  // Another tab or device saved or deleted this note. Our own save is ignored.
+  const changedElsewhere = useNoteChangedElsewhere(note?.id, () => !savingRef.current);
 
   // TipTap may write the same HTML a little differently, so compare with its own version.
   const handleReady = useCallback((content: string) => {
@@ -88,6 +91,23 @@ export default function NoteForm({ note }: { note?: Note }) {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-semibold tracking-tight">{note ? 'Edit note' : 'New note'}</h1>
+      {changedElsewhere && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+        >
+          <p>
+            {changedElsewhere === 'deleted'
+              ? 'This note was deleted elsewhere.'
+              : 'This note was updated elsewhere.'}
+          </p>
+          {changedElsewhere === 'updated' && (
+            <Button variant="secondary" onClick={() => window.location.reload()}>
+              Load latest version
+            </Button>
+          )}
+        </div>
+      )}
       <Input
         label="Title"
         value={title}
