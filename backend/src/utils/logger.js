@@ -1,33 +1,16 @@
+
 // @ts-check
 
-const path = require('path'); // Node.js built-in module
+const path = require('path');
 const pino = require('pino');
 const config = require('../config');
 
-const REDACT_PATHS = [
-  'req.headers.authorization',
-  'req.headers.cookie',
-  'res.headers["set-cookie"]',
-  'password',
-  'token',
-  'refreshToken',
-  '*.password',
-  '*.token',
-  '*.refreshToken',
-];
-
-const REDACT_CENSOR = '[Redacted]';
-
 /**
- * Allowed Pino log levels.
- *
  * @typedef {'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'trace' | 'silent'} LogLevel
  */
 
 /**
  * Options passed to the pino-roll transport.
- * pino-roll does not provide its own TypeScript declaration file,
- * so this JSDoc defines the options used by this application.
  *
  * @typedef {object} PinoRollOptions
  * @property {string} file
@@ -39,8 +22,6 @@ const REDACT_CENSOR = '[Redacted]';
  */
 
 /**
- * Pino-roll transport target.
- *
  * @typedef {import('pino').TransportTargetOptions<PinoRollOptions>} PinoRollTarget
  */
 
@@ -56,7 +37,7 @@ const buildConsoleTarget = (level) =>
         target: 'pino-pretty',
         level,
         options: {
-          Colorize: true,
+          colorize: true,
           translateTime: 'SYS:standard',
           ignore: 'pid,hostname',
         },
@@ -82,7 +63,10 @@ const buildFileTarget = (level) => ({
     dateFormat: 'yyyy-MM-dd',
     size: '10m',
     mkdir: true,
-    limit: { count: 14, removeOtherLogFiles: true },
+    limit: {
+      count: 14,
+      removeOtherLogFiles: true,
+    },
   },
 });
 
