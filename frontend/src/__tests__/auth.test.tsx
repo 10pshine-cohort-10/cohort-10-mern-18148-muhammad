@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import toast from 'react-hot-toast';
 import * as authApi from '../api/auth.api';
@@ -63,7 +63,8 @@ describe('route protection and session', () => {
     renderApp('/');
     await heading('My notes');
 
-    notifySessionExpired();
+    // The listener updates React state, so it must run inside act().
+    act(() => notifySessionExpired());
 
     expect(await heading('Log in')).toBeInTheDocument();
   });

@@ -23,5 +23,23 @@ services:
       timeout: 5s
       retries: 10
 
+  # Code quality server (PR-17). Only starts when asked for:
+  #   docker compose --env-file backend/.env --profile quality up -d sonarqube
+  sonarqube:
+    image: sonarqube:community
+    container_name: notes-sonarqube
+    profiles: ['quality']
+    environment:
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: 'true'
+    ports:
+      - '9000:9000'
+    volumes:
+      - sonarqube_data:/opt/sonarqube/data
+      - sonarqube_extensions:/opt/sonarqube/extensions
+      - sonarqube_logs:/opt/sonarqube/logs
+
 volumes:
   postgres_data:
+  sonarqube_data:
+  sonarqube_extensions:
+  sonarqube_logs:
