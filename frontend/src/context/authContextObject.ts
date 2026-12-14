@@ -9,6 +9,8 @@ export interface AuthContextValue {
   login: (values: LoginInput) => Promise<void>;
   signup: (values: SignupInput) => Promise<void>;
   logout: () => Promise<void>;
+  /** Merges changes into the user after a profile edit. */
+  updateUser: (changes: Partial<User>) => void;
 }
 
 // Kept apart from AuthContext.tsx so that file exports only a component (keeps hot reload working).
