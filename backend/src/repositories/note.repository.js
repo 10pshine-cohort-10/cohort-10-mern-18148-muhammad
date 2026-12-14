@@ -66,4 +66,18 @@ const getStatsByUser = async (userId) => {
   return { totalNotes: Number(row.total), lastUpdated: row.lastUpdated };
 };
 
-module.exports = { findAllByUser, findByIdAndUser, create, update, remove, getStatsByUser };
+const findAllForExport = (userId) => forUser(userId).select(COLUMNS).orderBy('id', 'asc');
+
+/** All rows or none. */
+const createMany = (rows) => db.transaction((trx) => trx.batchInsert('notes', rows, 100));
+
+module.exports = {
+  findAllByUser,
+  findByIdAndUser,
+  create,
+  update,
+  remove,
+  getStatsByUser,
+  findAllForExport,
+  createMany,
+};

@@ -15,4 +15,10 @@ const create = async ({ name, email, passwordHash }) => {
   return user;
 };
 
-module.exports = { findByEmail, findById, create };
+/** Changes the display name. Returns undefined when the user does not exist. */
+const updateName = async (id, name) => {
+  const [user] = await db('users').where({ id }).update({ name }).returning(PUBLIC_COLUMNS);
+  return user;
+};
+
+module.exports = { findByEmail, findById, create, updateName };

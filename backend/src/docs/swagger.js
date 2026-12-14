@@ -49,6 +49,8 @@ const listParams = [
   },
 ];
 
+const binary = { type: 'string', format: 'binary' };
+
 // ---- the OpenAPI document --------------------------------------------------------------
 
 const definition = {
@@ -296,6 +298,58 @@ const definition = {
           201: { description: 'Note created', content: json(envelope(ref('Note'))) },
           400: responses.validation,
           401: responses.unauthorized,
+        },
+      },
+    },
+    '/notes/export': {
+      get: {
+        tags: ['Notes'],
+        summary: 'Download all your notes',
+        description:
+          'Returns every note as a file attachment. `docx` and `pdf` are for reading and sharing; ' +
+          '`json` is a backup that can be restored with `/notes/import`.',
+        security: secured,
+        parameters: [
+          {
+            name: 'format',
+            in: 'query',
+            schema: { type: 'string', enum: ['json', 'docx', 'pdf'] },
+          },
+        ],
+        responses: {
+          200: {
+            description: 'The file, as an attachment',
+            content: {
+              'application/json': { schema: binary },
+              'application/vnd.openxmlformats-officedocument.wordprocessingml.document': {
+                schema: binary,
+              },
+              'application/pdf': { schema: binary },
+            },
+          },
+          400: responses.validation,
+          401: responses.unauthorized,
+        },
+      },
+    },
+    '/notes/import': {
+      post: {
+        tags: ['Notes'],
+        summary: 'Restore notes from a .json file (max 2 MB)',
+        security: secured,
+        requestBody: {
+          required: true,
+          content: {
+            'multipart/form-data': {
+              schema: { type: 'object', properties: { file: binary } },
+            },
+          },
+        },
+        responses: {
+          200: { description: 'data: { imported, skipped, errors }' },
+          400: responses.validation,
+          401: responses.unauthorized,
+          413: errorResponse('File too large (PAYLOAD_TOO_LARGE)'),
         },
       },
     },
