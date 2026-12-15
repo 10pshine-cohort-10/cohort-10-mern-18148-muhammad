@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
-import AuthCard from '../components/auth/AuthCard';
+import AuthLayout from '../components/auth/AuthLayout';
 import Button from '../components/common/Button';
 import Input from '../components/common/Input';
 import PasswordInput from '../components/common/PasswordInput';
@@ -41,8 +41,9 @@ export default function SignupPage() {
   };
 
   return (
-    <AuthCard
+    <AuthLayout
       title="Sign up"
+      subtitle="Create an account to start writing. It takes less than a minute."
       serverError={serverError}
       footer={{
         text: 'Already registered?',
@@ -71,6 +72,7 @@ export default function SignupPage() {
           error={errors.password?.message}
           {...register('password')}
         />
+        <p className="-mt-2 text-xs text-slate-500">Use at least one letter and one number.</p>
         <PasswordInput
           label="Confirm password"
           autoComplete="new-password"
@@ -81,6 +83,6 @@ export default function SignupPage() {
           Create account
         </Button>
       </form>
-    </AuthCard>
+    </AuthLayout>
   );
 }
