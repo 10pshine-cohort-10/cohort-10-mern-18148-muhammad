@@ -19,12 +19,22 @@ app.set('trust proxy', config.trustProxy);
 
 app.use(requestLogger);
 
-// API docs. Swagger UI needs inline scripts, so the strict Content-Security-Policy that
-// helmet adds everywhere else is switched off for this one path only.
+// API docs. Swagger UI needs inline styles and scripts, so this one path gets a relaxed
+// Content-Security-Policy. It is still enabled; every other directive stays at helmet's default.
+const docsCsp = {
+  directives: {
+    ...helmet.contentSecurityPolicy.getDefaultDirectives(),
+    'script-src': ["'self'", "'unsafe-inline'"],
+    'style-src': ["'self'", "'unsafe-inline'"],
+    'img-src': ["'self'", 'data:'],
+    'upgrade-insecure-requests': null,
+  },
+};
+
 app.get('/api/docs.json', (_req, res) => res.json(swaggerSpec));
 app.use(
   '/api/docs',
-  helmet({ contentSecurityPolicy: false }),
+  helmet({ contentSecurityPolicy: docsCsp }),
   swaggerUi.serve,
   swaggerUi.setup(swaggerSpec, { customSiteTitle: 'Notes App API' })
 );

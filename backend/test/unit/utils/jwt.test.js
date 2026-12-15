@@ -48,7 +48,10 @@ describe('jwt utils', () => {
   });
 
   it('two refresh tokens for the same user are different', () => {
-    expect(jwt.signRefreshToken(1)).to.not.equal(jwt.signRefreshToken(1));
+    const firstToken = jwt.signRefreshToken(1);
+    const secondToken = jwt.signRefreshToken(1);
+
+    expect(firstToken).to.not.equal(secondToken);
   });
 
   it('hashToken is deterministic and does not contain the token', () => {

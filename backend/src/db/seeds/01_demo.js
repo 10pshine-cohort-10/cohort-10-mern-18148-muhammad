@@ -1,7 +1,6 @@
 const bcrypt = require('bcrypt');
 
 const DEMO_EMAIL = 'demo@example.com';
-const DEMO_PASSWORD = 'Demo@1234'; // development only, documented in docs/database.md
 const BCRYPT_COST = 10;
 
 /**
@@ -16,9 +15,15 @@ exports.seed = async (knex) => {
     throw new Error('Demo seed is allowed only in development');
   }
 
+  // The demo password comes from the environment so no password is stored in the code.
+  const demoPassword = process.env.DEMO_PASSWORD;
+  if (!demoPassword) {
+    throw new Error('Set DEMO_PASSWORD in backend/.env before running the demo seed');
+  }
+
   await knex('users').whereRaw('LOWER(email)=?', [DEMO_EMAIL]).del();
 
-  const passwordHash = await bcrypt.hash(DEMO_PASSWORD, BCRYPT_COST);
+  const passwordHash = await bcrypt.hash(demoPassword, BCRYPT_COST);
 
   const [user] = await knex('users')
     .insert({
