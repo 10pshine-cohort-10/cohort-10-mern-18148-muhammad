@@ -1,3 +1,4 @@
+
 # Contributing
 
 ## Branch strategy
@@ -10,6 +11,12 @@ Both `main` and `develop` are protected: PR required, 1 approval, status checks 
 
 ## Steps for every PR
 
+One-time setup:
+
+```bash
+npm install && npm --prefix backend install
+```
+
 ```bash
 git checkout develop
 git pull origin develop
@@ -18,6 +25,7 @@ git checkout -b feature/notes-api
 # ... write code + tests ...
 
 npm run lint && npm test
+# Runs format checks, backend ESLint, and backend tests.
 
 git add .
 git commit -m "feat(notes): add notes crud api with ownership checks"

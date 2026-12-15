@@ -10,10 +10,21 @@ const start = () => {
   }
 
   const app = require('./app');
+  const logger = require('./utils/logger');
 
-  app.listen(config.port, () => {
-    process.stdout.write(`Server running on port ${config.port} (${config.nodeEnv})\n`);
+  const server = app.listen(config.port, () => {
+    logger.info({ port: config.port, env: config.nodeEnv }, 'Server started');
   });
+
+  const shutdown = (signal) => {
+    logger.info({ signal }, 'Shutdown signal received, closing Server');
+    server.close(() => {
+      logger.info('Server Closed');
+    });
+  };
+
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
 };
 
 start();
