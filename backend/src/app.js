@@ -12,6 +12,7 @@ const errorHandler = require('./middlewares/errorHandler');
 const routes = require('./routes');
 
 const app = express();
+app.disable('x-powered-by');
 
 // How many reverse proxies sit in front of the app; needed for correct client IPs.
 app.set('trust proxy', config.trustProxy);
