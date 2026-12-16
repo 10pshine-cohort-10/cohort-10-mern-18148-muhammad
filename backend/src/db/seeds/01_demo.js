@@ -1,4 +1,6 @@
+
 const bcrypt = require('bcrypt');
+const logger = require('../../utils/logger');
 
 const DEMO_EMAIL = 'demo@example.com';
 const DEMO_PASSWORD = 'Demo@1234'; // development only, documented in docs/database.md
@@ -47,9 +49,9 @@ exports.seed = async (knex) => {
       },
     ]);
   } catch (err) {
-    // Context add karein aur dobara throw karein, taake knex CLI non-zero exit de.
+    // Log the error with context and rethrow it for the Knex CLI.
     const error = new Error(`Demo seed failed: ${err.message}`, { cause: err });
-    console.error(error);
+    logger.error({ err: error }, 'Demo seed failed');
     throw error;
   }
 };
