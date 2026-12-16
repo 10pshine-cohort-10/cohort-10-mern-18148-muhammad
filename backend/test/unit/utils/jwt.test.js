@@ -28,6 +28,7 @@ describe('jwt utils', () => {
     const token = jwt.signAccessToken(user);
 
     /** @type {AccessTokenPayload} */
+    // @ts-ignore
     const payload = jwt.verifyAccessToken(token);
 
     expect(payload.sub).to.equal('7');
