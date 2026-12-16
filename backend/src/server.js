@@ -16,7 +16,11 @@ const start = () => {
   const { initSocket, closeSocket } = require('./socket');
 
   const server = app.listen(config.port, () => {
-    logger.info({ port: config.port, env: config.nodeEnv }, 'Server started', testConnection());
+    logger.info(
+      { port: config.port, env: config.nodeEnv },
+      'Server started',
+      testConnection(),
+    );
   });
 
   // Live updates (PR-21): Socket.IO shares the HTTP server and its port.
