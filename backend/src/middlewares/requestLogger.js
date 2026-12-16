@@ -1,3 +1,5 @@
+// @ts-check
+
 const { randomUUID } = require('crypto');
 const pinoHttp = require('pino-http');
 const logger = require('../utils/logger');
@@ -16,6 +18,20 @@ const sanitizeUrl = (url) => {
   }
 };
 
+/**
+ * Determines the log level based on the HTTP response.
+ *
+ * @param {import('http').IncomingMessage} _req
+ * @param {import('http').ServerResponse} res
+ * @param {Error | undefined} err
+ * @returns {import('pino').Level}
+ */
+const customLogLevel = (_req, res, err) => {
+  if (err || res.statusCode >= 500) return 'error';
+  if (res.statusCode >= 400) return 'warn';
+  return 'info';
+};
+
 const requestLogger = pinoHttp({
   logger,
 
@@ -27,11 +43,7 @@ const requestLogger = pinoHttp({
   },
 
   // 5xx -> error, 4xx -> warn, other status codes -> info.
-  customLogLevel: (_req, res, err) => {
-    if (err || res.statusCode >= 500) return 'error';
-    if (res.statusCode >= 400) return 'warn';
-    return 'info';
-  },
+  customLogLevel,
 
   // Log only the pathname, never query parameters.
   customSuccessMessage: (req, res) =>
