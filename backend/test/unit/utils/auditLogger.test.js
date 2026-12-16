@@ -45,6 +45,14 @@ describe('auditLogger', () => {
     expect(payload.email).to.equal('a@b.com');
   });
 
+  it('uses meta.userId when the request is not authenticated yet (signup, login)', () => {
+    const spy = sinon.spy(logger, 'info');
+
+    audit({ id: 'req-5' }, AUDIT_ACTIONS.USER_LOGIN, { userId: 9 });
+
+    expect(spy.firstCall.args[0].userId).to.equal(9);
+  });
+
   it('does not let meta override the action', () => {
     const spy = sinon.spy(logger, 'info');
 
