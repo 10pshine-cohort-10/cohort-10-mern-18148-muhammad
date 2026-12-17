@@ -1,0 +1,27 @@
+# Local development database.
+# Start it with the same credentials as backend/.env:
+#   docker compose --env-file backend/.env up -d postgres
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: notes-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-notes_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in backend/.env}
+      POSTGRES_DB: ${DB_NAME:-notes_app}
+    ports:
+      # Loopback only: the database is not reachable from the network.
+      - '127.0.0.1:${DB_PORT:-5433}:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Runs once, the first time the volume is created: adds the notes_app_test database.
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:
