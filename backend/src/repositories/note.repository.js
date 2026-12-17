@@ -13,7 +13,7 @@ const forUser = (userId) => db('notes').where({ user_id: userId });
 
 const findAllByUser = async (
   userId,
-  { page = 1, limit = 10, search, sort = 'updated_at', order = 'desc' } = {}
+  { page = 1, limit = 10, search, sort = 'updated_at', order = 'desc', from, to } = {}
 ) => {
   const base = forUser(userId);
 
@@ -22,12 +22,17 @@ const findAllByUser = async (
     base.andWhere((qb) => qb.whereILike('title', pattern).orWhereILike('content', pattern));
   }
 
+  // Date range on the last update.
+  if (from) base.andWhere('updated_at', '>=', from);
+  if (to) base.andWhere('updated_at', '<=', to);
+
   const [{ count }] = await base.clone().count({ count: '*' });
 
   const direction = order === 'asc' ? 'asc' : 'desc';
   const rows = await base
     .clone()
     .select(COLUMNS)
+    .orderBy('is_pinned', 'desc') // pinned notes always come first
     .orderBy(SORT_COLUMNS[sort] || 'updated_at', direction)
     .orderBy('id', direction) // stable order when two notes share the same timestamp
     .limit(limit)
@@ -52,7 +57,6 @@ const update = async (id, userId, patch) => {
 /** Returns the number of deleted rows (0 when the note does not exist or is not the user's). */
 const remove = (id, userId) => forUser(userId).where({ id }).del();
 
-/** Total notes and the time of the last update, for the profile page. */
 const getStatsByUser = async (userId) => {
   const row = await forUser(userId)
     .count({ total: '*' })
@@ -62,11 +66,4 @@ const getStatsByUser = async (userId) => {
   return { totalNotes: Number(row.total), lastUpdated: row.lastUpdated };
 };
 
-module.exports = {
-  findAllByUser,
-  findByIdAndUser,
-  create,
-  update,
-  remove,
-  getStatsByUser,
-};
+module.exports = { findAllByUser, findByIdAndUser, create, update, remove, getStatsByUser };

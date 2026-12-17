@@ -34,6 +34,19 @@ const listNotesQuerySchema = Joi.object({
   search: Joi.string().trim().max(100).allow(''),
   sort: Joi.string().valid('updated_at', 'created_at', 'title').default('updated_at'),
   order: Joi.string().valid('asc', 'desc').default('desc'),
+  from: Joi.date().iso(),
+  to: Joi.date()
+    .iso()
+    .when('from', { is: Joi.exist(), then: Joi.date().min(Joi.ref('from')) })
+    .messages({ 'date.min': 'to must not be before from' }),
 });
 
-module.exports = { createNoteSchema, updateNoteSchema, noteIdParamSchema, listNotesQuerySchema };
+const pinNoteSchema = Joi.object({ isPinned: Joi.boolean().required() });
+
+module.exports = {
+  createNoteSchema,
+  updateNoteSchema,
+  noteIdParamSchema,
+  listNotesQuerySchema,
+  pinNoteSchema,
+};

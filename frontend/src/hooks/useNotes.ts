@@ -1,44 +1,46 @@
 import { useCallback, useEffect, useState } from 'react';
 import * as notesApi from '../api/notes.api';
-import type { Note, PageMeta } from '../types/note';
+import type { Note, NoteQuery, PageMeta } from '../types/note';
 import { getErrorStatus } from '../utils/getErrorMessage';
 
 interface NotesState {
-  page: number | null;
+  key: string | null;
   version: number;
   notes: Note[];
   meta: PageMeta | null;
   error: unknown;
 }
 
-const EMPTY: NotesState = { page: null, version: 0, notes: [], meta: null, error: null };
+const EMPTY: NotesState = { key: null, version: 0, notes: [], meta: null, error: null };
 
-/** Loads one page of notes and deletes notes from it. */
-export const useNotes = (page: number) => {
+/** Loads one page of notes (with search and filters) and changes notes on it. */
+export const useNotes = (query: NoteQuery) => {
+  // A string, so that an equal query object on the next render does not load again.
+  const key = JSON.stringify(query);
   const [result, setResult] = useState<NotesState>(EMPTY);
   // Raising the version loads the same page again.
   const [version, setVersion] = useState(0);
   const refetch = useCallback(() => setVersion((current) => current + 1), []);
 
   useEffect(() => {
-    let cancelled = false; // ignore the answer if the page changed in the meantime
+    let cancelled = false; // ignore the answer if the query changed in the meantime
 
     notesApi
-      .getNotes({ page })
+      .getNotes(JSON.parse(key) as NoteQuery)
       .then(({ notes, meta }) => {
-        if (!cancelled) setResult({ page, version, notes, meta, error: null });
+        if (!cancelled) setResult({ key, version, notes, meta, error: null });
       })
       .catch((error: unknown) => {
-        if (!cancelled) setResult({ ...EMPTY, page, version, error });
+        if (!cancelled) setResult({ ...EMPTY, key, version, error });
       });
 
     return () => {
       cancelled = true;
     };
-  }, [page, version]);
+  }, [key, version]);
 
-  // Skeletons for a new page or a retry, but not for the quiet reload after a delete.
-  const loading = result.page !== page || Boolean(result.error && result.version !== version);
+  // Skeletons for a new query or a retry, but not for the quiet reload after a delete.
+  const loading = result.key !== key || Boolean(result.error && result.version !== version);
 
   /** Removes the card at once, then asks the server. Throws if the server refuses. */
   const removeNote = useCallback(
@@ -60,6 +62,15 @@ export const useNotes = (page: number) => {
     [refetch]
   );
 
+  /** Pins or unpins, then reloads because the order changes. */
+  const togglePin = useCallback(
+    async (note: Note) => {
+      await notesApi.pinNote(note.id, !note.isPinned);
+      refetch();
+    },
+    [refetch]
+  );
+
   return {
     notes: result.notes,
     meta: result.meta,
@@ -67,5 +78,6 @@ export const useNotes = (page: number) => {
     loading,
     refetch,
     removeNote,
+    togglePin,
   };
 };
