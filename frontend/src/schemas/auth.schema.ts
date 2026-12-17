@@ -11,13 +11,15 @@ export const loginSchema = z.object({
     .max(72, 'Password must be at most 72 characters'),
 });
 
+export const nameSchema = z
+  .string()
+  .trim()
+  .min(2, 'Name must be at least 2 characters')
+  .max(50, 'Name must be at most 50 characters');
+
 export const signupSchema = z
   .object({
-    name: z
-      .string()
-      .trim()
-      .min(2, 'Name must be at least 2 characters')
-      .max(50, 'Name must be at most 50 characters'),
+    name: nameSchema,
     email,
     password: z
       .string()
