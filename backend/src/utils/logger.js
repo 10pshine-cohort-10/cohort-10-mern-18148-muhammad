@@ -5,6 +5,7 @@ const pino = require('pino');
 const config = require('../config');
 
 // Sensitive fields that must never appear in logs.
+
 const REDACT_PATHS = [
   'req.headers.authorization',
   'req.headers.cookie',

@@ -3,6 +3,9 @@ const noteController = require('../controllers/note.controller');
 const authenticate = require('../middlewares/authenticate');
 const validate = require('../middlewares/validate');
 const asyncHandler = require('../utils/asyncHandler');
+const importExportController = require('../controllers/importExport.controller');
+const { uploadNotesFile } = require('../middlewares/upload');
+const { exportQuerySchema } = require('../validators/importExport.validator');
 const {
   createNoteSchema,
   updateNoteSchema,
@@ -18,6 +21,12 @@ router.use(authenticate);
 
 router.get('/', validate(listNotesQuerySchema, 'query'), asyncHandler(noteController.list));
 router.post('/', validate(createNoteSchema), asyncHandler(noteController.create));
+router.get(
+  '/export',
+  validate(exportQuerySchema, 'query'),
+  asyncHandler(importExportController.exportNotes)
+);
+router.post('/import', uploadNotesFile, asyncHandler(importExportController.importNotes));
 router.get('/:id', validate(noteIdParamSchema, 'params'), asyncHandler(noteController.getOne));
 router.put(
   '/:id',

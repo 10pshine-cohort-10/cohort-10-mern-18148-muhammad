@@ -24,6 +24,7 @@ services:
       retries: 10
 
   # Code quality server. Only starts when asked for:
+  # Code quality server (PR-17). Only starts when asked for:
   #   docker compose --env-file backend/.env --profile quality up -d sonarqube
   sonarqube:
     image: sonarqube:community
