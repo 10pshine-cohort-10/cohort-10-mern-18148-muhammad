@@ -41,9 +41,15 @@ const update = async (userId, id, { title, content }) => {
   return toPublicNote(note);
 };
 
+const setPinned = async (userId, id, isPinned) => {
+  const note = await noteRepository.update(id, userId, { is_pinned: isPinned });
+  if (!note) throw new NotFoundError(NOT_FOUND_MESSAGE);
+  return toPublicNote(note);
+};
+
 const remove = async (userId, id) => {
   const deleted = await noteRepository.remove(id, userId);
   if (!deleted) throw new NotFoundError(NOT_FOUND_MESSAGE);
 };
 
-module.exports = { create, list, getById, update, remove };
+module.exports = { create, list, getById, update, setPinned, remove };

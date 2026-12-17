@@ -8,6 +8,7 @@ const {
   updateNoteSchema,
   noteIdParamSchema,
   listNotesQuerySchema,
+  pinNoteSchema,
 } = require('../validators/note.validator');
 
 const router = Router();
@@ -23,6 +24,12 @@ router.put(
   validate(noteIdParamSchema, 'params'),
   validate(updateNoteSchema),
   asyncHandler(noteController.update)
+);
+router.patch(
+  '/:id/pin',
+  validate(noteIdParamSchema, 'params'),
+  validate(pinNoteSchema),
+  asyncHandler(noteController.pin)
 );
 router.delete('/:id', validate(noteIdParamSchema, 'params'), asyncHandler(noteController.remove));
 
