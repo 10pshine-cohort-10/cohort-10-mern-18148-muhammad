@@ -75,9 +75,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }, []);
 
+  // After a profile change, so the header shows the new name at once.
+  const updateUser = useCallback((changes: Partial<User>) => {
+    setUser((current) => current && { ...current, ...changes });
+  }, []);
+
   const value = useMemo<AuthContextValue>(
-    () => ({ user, loading, loggedOut, login, signup, logout }),
-    [user, loading, loggedOut, login, signup, logout]
+    () => ({ user, loading, loggedOut, login, signup, logout, updateUser }),
+    [user, loading, loggedOut, login, signup, logout, updateUser]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -22,3 +22,10 @@ export const formatRelativeTime = (value: DateInput, now = Date.now()): string =
   const [unit, size] = match;
   return relative.format(Math.trunc(seconds / size), unit);
 };
+
+/** "12 December 2026". Returns '' for a missing or broken date. */
+export const formatDate = (value: DateInput): string => {
+  const date = new Date(value ?? Number.NaN);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+};
