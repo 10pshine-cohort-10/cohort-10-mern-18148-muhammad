@@ -52,4 +52,21 @@ const update = async (id, userId, patch) => {
 /** Returns the number of deleted rows (0 when the note does not exist or is not the user's). */
 const remove = (id, userId) => forUser(userId).where({ id }).del();
 
-module.exports = { findAllByUser, findByIdAndUser, create, update, remove };
+/** Total notes and the time of the last update, for the profile page. */
+const getStatsByUser = async (userId) => {
+  const row = await forUser(userId)
+    .count({ total: '*' })
+    .max({ lastUpdated: 'updated_at' })
+    .first();
+  // PostgreSQL returns COUNT(*) as a string.
+  return { totalNotes: Number(row.total), lastUpdated: row.lastUpdated };
+};
+
+module.exports = {
+  findAllByUser,
+  findByIdAndUser,
+  create,
+  update,
+  remove,
+  getStatsByUser,
+};
