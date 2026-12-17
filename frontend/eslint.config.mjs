@@ -33,7 +33,17 @@ export default tseslint.config(
   },
   {
     // Tooling files run in Node, not in the browser.
-    files: ['vite.config.ts', 'eslint.config.js'],
+    files: ['vite.config.ts', 'eslint.config.mjs'],
     languageOptions: { globals: globals.node },
+  },
+  {
+    files: ['jest.config.js', 'jest.environment.cjs', 'babel.config.cjs'],
+    languageOptions: { sourceType: 'commonjs', globals: globals.node },
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
+  {
+    files: ['src/**/*.test.{ts,tsx}', 'src/setupTests.ts', 'src/testUtils/**'],
+    languageOptions: { globals: { ...globals.browser, ...globals.jest, ...globals.node } },
+    rules: { 'react-refresh/only-export-components': 'off' },
   }
 );
