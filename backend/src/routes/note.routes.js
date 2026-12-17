@@ -1,0 +1,29 @@
+const { Router } = require('express');
+const noteController = require('../controllers/note.controller');
+const authenticate = require('../middlewares/authenticate');
+const validate = require('../middlewares/validate');
+const asyncHandler = require('../utils/asyncHandler');
+const {
+  createNoteSchema,
+  updateNoteSchema,
+  noteIdParamSchema,
+  listNotesQuerySchema,
+} = require('../validators/note.validator');
+
+const router = Router();
+
+// Every notes route requires a logged-in user.
+router.use(authenticate);
+
+router.get('/', validate(listNotesQuerySchema, 'query'), asyncHandler(noteController.list));
+router.post('/', validate(createNoteSchema), asyncHandler(noteController.create));
+router.get('/:id', validate(noteIdParamSchema, 'params'), asyncHandler(noteController.getOne));
+router.put(
+  '/:id',
+  validate(noteIdParamSchema, 'params'),
+  validate(updateNoteSchema),
+  asyncHandler(noteController.update)
+);
+router.delete('/:id', validate(noteIdParamSchema, 'params'), asyncHandler(noteController.remove));
+
+module.exports = router;
