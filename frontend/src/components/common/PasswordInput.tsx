@@ -13,7 +13,7 @@ export default function PasswordInput({ label, ...props }: Omit<InputProps, 'tra
           type="button"
           onClick={() => setVisible((current) => !current)}
           aria-label={`${visible ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
-          className="rounded px-1 text-sm font-medium text-indigo-600 hover:text-indigo-800"
+          className="rounded px-1 text-sm font-medium text-brand-600 hover:text-brand-800"
         >
           {visible ? 'Hide' : 'Show'}
         </button>
