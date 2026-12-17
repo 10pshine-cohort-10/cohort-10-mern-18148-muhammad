@@ -1,4 +1,3 @@
-const { STATUS_CODES } = require('http');
 const logger = require('../utils/logger');
 const { AppError, ValidationError, UnauthorizedError, ConflictError } = require('../utils/errors');
 
@@ -31,16 +30,6 @@ const normalizeError = (err) => {
   // Handle unsupported charset and content encoding.
   if (['charset.unsupported', 'encoding.unsupported'].includes(err?.type)) {
     return new AppError('Unsupported media type', 415, 'UNSUPPORTED_MEDIA_TYPE');
-  }
-
-  // Preserve other client-error statuses set by middleware (for example a
-  // malformed gzip body from body-parser). Use the standard HTTP status text,
-  // never err.message, so internal details cannot leak.
-  const status = err?.status ?? err?.statusCode;
-  if (Number.isInteger(status) && status >= 400 && status < 500) {
-    const message = STATUS_CODES[status] || 'Bad Request';
-    const code = message.toUpperCase().replace(/[^A-Z0-9]+/g, '_');
-    return new AppError(message, status, code);
   }
 
   // Handle unexpected errors.
