@@ -4,6 +4,7 @@ import DashboardPage from '../pages/DashboardPage';
 import LoginPage from '../pages/LoginPage';
 import NoteEditorPage from '../pages/NoteEditorPage';
 import NotFound from '../pages/NotFound';
+import NotesPage from '../pages/NotesPage';
 import ProfilePage from '../pages/ProfilePage';
 import SignupPage from '../pages/SignupPage';
 import ProtectedRoute from './ProtectedRoute';
@@ -19,6 +20,7 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route element={<MainLayout />}>
           <Route path="/" element={<DashboardPage />} />
+          <Route path="/notes" element={<NotesPage />} />
           <Route path="/notes/new" element={<NoteEditorPage />} />
           <Route path="/notes/:id" element={<NoteEditorPage />} />
           <Route path="/profile" element={<ProfilePage />} />

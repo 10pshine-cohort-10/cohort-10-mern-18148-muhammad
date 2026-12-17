@@ -14,7 +14,7 @@
     "migrate:status": "knex migrate:status",
     "migrate:test": "cross-env NODE_ENV=test knex migrate:latest",
     "seed": "knex seed:run",
-    "test:coverage": "cross-env NODE_ENV=test nyc --reporter=lcov --reporter=text mocha"
+    "test:coverage": "cross-env NODE_ENV=test nyc mocha"
   },
   "engines": {
     "node": ">=20"
@@ -38,6 +38,7 @@
     "pino-http": "^11.0.0",
     "pino-roll": "^4.0.0",
     "sanitize-html": "^2.18.2",
+    "socket.io": "^4.8.4",
     "swagger-jsdoc": "^6.3.0",
     "swagger-ui-express": "^5.0.1"
   },

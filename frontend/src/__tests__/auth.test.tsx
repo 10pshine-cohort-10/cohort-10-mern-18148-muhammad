@@ -34,7 +34,10 @@ const loggedIn = () => {
   refresh.mockResolvedValue('token');
   me.mockResolvedValue(user);
 };
-const heading = (name: string) => screen.findByRole('heading', { name });
+const heading = (name: string | RegExp) => screen.findByRole('heading', { name });
+
+// The dashboard greets the user by time of day, e.g. "Good morning, Ali Raza".
+const DASHBOARD_HEADING = /^good (morning|afternoon|evening),/i;
 
 beforeEach(() => {
   getNotes.mockResolvedValue(page([]));
@@ -54,14 +57,14 @@ describe('route protection and session', () => {
     loggedIn();
     const { router } = renderApp('/login');
 
-    expect(await heading('My notes')).toBeInTheDocument();
+    expect(await heading(DASHBOARD_HEADING)).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/');
   });
 
   it('returns to the login page when the session expires', async () => {
     loggedIn();
     renderApp('/');
-    await heading('My notes');
+    await heading(DASHBOARD_HEADING);
 
     // The listener updates React state, so it must run inside act().
     act(() => notifySessionExpired());
@@ -73,9 +76,9 @@ describe('route protection and session', () => {
     loggedIn();
     logout.mockResolvedValue(undefined);
     const { actions } = renderApp('/');
-    await heading('My notes');
+    await heading(DASHBOARD_HEADING);
 
-    await actions.click(screen.getByRole('button', { name: 'Account menu for Ali Raza' }));
+    await actions.click(screen.getByRole('button', { name: 'Account menu' }));
     expect(screen.getByText('ali@example.com')).toBeInTheDocument();
     await actions.click(screen.getByRole('button', { name: 'Log out' }));
 
@@ -113,7 +116,7 @@ describe('LoginPage', () => {
 
     await fill(actions);
 
-    expect(await heading('My notes')).toBeInTheDocument();
+    expect(await heading(DASHBOARD_HEADING)).toBeInTheDocument();
     expect(login).toHaveBeenCalledWith({ email: 'ali@example.com', password: 'secret123' });
   });
 
@@ -167,7 +170,7 @@ describe('SignupPage', () => {
 
     await fill(actions);
 
-    expect(await heading('My notes')).toBeInTheDocument();
+    expect(await heading(DASHBOARD_HEADING)).toBeInTheDocument();
   });
 
   it('shows a duplicate email under the field', async () => {

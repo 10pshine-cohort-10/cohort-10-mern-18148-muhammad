@@ -37,7 +37,7 @@ const htmlToMarkdown = (html) =>
     .replace(/<p>([\s\S]*?)<\/p>(?=<\/li>)/g, '$1')
     .replace(/<\/li>/g, '\n')
     .replace(/<\/(p|h[1-3])>/g, '\n\n')
-    .replace(/<[^>]+>/g, '') // <u> and list wrappers have no Markdown form
+    .replace(/<[^<>]+>/g, '') // <u> and list wrappers have no Markdown form
     .replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (entity) => ENTITIES[entity])
     .replace(/\n{3,}/g, '\n\n')
     .trim();

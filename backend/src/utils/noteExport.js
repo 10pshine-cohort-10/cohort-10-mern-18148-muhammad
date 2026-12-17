@@ -46,7 +46,7 @@ const htmlToBlocks = (html) => {
     number = 0;
   };
 
-  for (const token of String(html || '').split(/(<[^>]*>)/g)) {
+  for (const token of String(html || '').split(/(<[^<>]*>)/g)) {
     if (!token) continue;
     const tag = /^<(\/?)([a-z][a-z0-9]*)/i.exec(token);
     if (!tag) {

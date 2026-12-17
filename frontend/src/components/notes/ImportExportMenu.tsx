@@ -3,8 +3,8 @@ import toast from 'react-hot-toast';
 import { exportNotes, importNotes, type ExportFormat } from '../../api/notesTransfer.api';
 import { downloadBlob } from '../../utils/downloadBlob';
 import { getErrorMessage } from '../../utils/getErrorMessage';
-import { buttonClasses } from '../common/buttonClasses';
 import ExportDialog from './ExportDialog';
+import { Download, Upload } from 'lucide-react';
 
 const MAX_BYTES = 2 * 1024 * 1024;
 
@@ -71,16 +71,24 @@ export default function ImportExportMenu({ onImported }: { onImported: () => voi
         type="button"
         disabled={busy}
         onClick={() => setExportOpen(true)}
-        className={buttonClasses('secondary')}
+        className="group inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-linear-to-r from-teal-400 to-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-blue-600/25 transition duration-200 hover:-translate-y-0.5 hover:from-teal-600 hover:to-blue-700 hover:shadow-lg hover:shadow-blue-600/35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
       >
+        <Download
+          className="size-4 transition-transform duration-200 group-hover:translate-y-0.5 motion-reduce:transition-none"
+          aria-hidden="true"
+        />
         Export
       </button>
       <button
         type="button"
         disabled={busy}
         onClick={() => inputRef.current?.click()}
-        className={buttonClasses('secondary')}
+        className="group inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-teal-200 bg-linear-to-r from-teal-50 to-blue-50 px-4 py-2 text-sm font-semibold text-teal-800 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-teal-300 hover:from-teal-100 hover:to-blue-100 hover:shadow-md hover:shadow-teal-600/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
       >
+        <Upload
+          className="size-4 transition-transform duration-200 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+          aria-hidden="true"
+        />
         Import
       </button>
       <input

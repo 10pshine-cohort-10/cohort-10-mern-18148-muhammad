@@ -1,3 +1,12 @@
+import {
+  Check,
+  DatabaseBackup,
+  Download,
+  FileCode,
+  FileText,
+  FileType,
+  type LucideIcon,
+} from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { ExportFormat } from '../../api/notesTransfer.api';
 
@@ -5,32 +14,38 @@ const DEFAULT_SELECTION: ExportFormat[] = ['docx'];
 
 const OPTIONS: {
   value: ExportFormat;
-  icon: string;
+  icon: LucideIcon;
+  /** Tailwind classes for the coloured square behind the icon. */
+  tile: string;
   title: string;
   text: string;
   tag?: string;
 }[] = [
   {
     value: 'docx',
-    icon: '📝',
+    icon: FileText,
+    tile: 'bg-blue-100 text-blue-600',
     title: 'Word document',
     text: 'Open and edit your notes in Microsoft Word or Google Docs.',
   },
   {
     value: 'pdf',
-    icon: '📄',
+    icon: FileType,
+    tile: 'bg-rose-100 text-rose-600',
     title: 'PDF',
     text: 'Easy to read, print or share. It cannot be edited.',
   },
   {
     value: 'md',
-    icon: '✍️',
+    icon: FileCode,
+    tile: 'bg-violet-100 text-violet-600',
     title: 'Markdown',
     text: 'Plain text with simple formatting, for note apps like Obsidian or Notion.',
   },
   {
     value: 'json',
-    icon: '💾',
+    icon: DatabaseBackup,
+    tile: 'bg-emerald-100 text-emerald-600',
     title: 'Backup file',
     text: 'Keep a safe copy that you can restore into this app later.',
     tag: 'Can be re-imported',
@@ -49,14 +64,20 @@ export default function ExportDialog({ open, onClose, onExport }: Props) {
   const [selected, setSelected] = useState<ExportFormat[]>(DEFAULT_SELECTION);
   const [busy, setBusy] = useState(false);
 
+  // Start from the default choice every time the dialog opens. This is done while rendering
+  // (not in an effect), which is how React recommends adjusting state when a prop changes.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setSelected(DEFAULT_SELECTION);
+  }
+
   // Keep the latest values in a ref so the Escape listener does not need to be re-attached
   // (and the choice is not reset) every time the parent re-renders.
   const latest = useRef({ busy, onClose });
-  latest.current = { busy, onClose };
-
   useEffect(() => {
-    if (open) setSelected(DEFAULT_SELECTION);
-  }, [open]);
+    latest.current = { busy, onClose };
+  });
 
   useEffect(() => {
     if (!open) return undefined;
@@ -117,6 +138,7 @@ export default function ExportDialog({ open, onClose, onExport }: Props) {
           <legend className="sr-only">File types</legend>
           {OPTIONS.map((option) => {
             const checked = selected.includes(option.value);
+            const Icon = option.icon;
             return (
               <label
                 key={option.value}
@@ -133,8 +155,11 @@ export default function ExportDialog({ open, onClose, onExport }: Props) {
                   onChange={() => toggle(option.value)}
                   className="sr-only"
                 />
-                <span className="text-2xl" aria-hidden="true">
-                  {option.icon}
+                <span
+                  aria-hidden="true"
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${option.tile}`}
+                >
+                  <Icon className="h-5 w-5" strokeWidth={2} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-2 font-medium text-slate-900">
@@ -149,11 +174,11 @@ export default function ExportDialog({ open, onClose, onExport }: Props) {
                 </span>
                 <span
                   aria-hidden="true"
-                  className={`mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded border text-xs ${
+                  className={`mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded border ${
                     checked ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300'
                   }`}
                 >
-                  {checked && '✓'}
+                  {checked && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
                 </span>
               </label>
             );
@@ -179,8 +204,9 @@ export default function ExportDialog({ open, onClose, onExport }: Props) {
             type="button"
             onClick={handleDownload}
             disabled={busy || count === 0}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60"
           >
+            <Download className="h-4 w-4" aria-hidden="true" />
             {busy ? 'Preparing…' : count > 1 ? `Download ${count} files` : 'Download'}
           </button>
         </div>
