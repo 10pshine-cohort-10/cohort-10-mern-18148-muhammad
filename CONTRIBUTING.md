@@ -1,4 +1,3 @@
-
 # Contributing
 
 ## Branch strategy
