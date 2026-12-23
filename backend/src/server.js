@@ -19,8 +19,10 @@ const start = () => {
   });
 
   registerProcessHandlers(server);
+
   const shutdown = (signal) => {
     logger.info({ signal }, 'Shutdown signal received, closing Server');
+
     server.close(async () => {
       await closeConnection();
       logger.info('Server Closed');
