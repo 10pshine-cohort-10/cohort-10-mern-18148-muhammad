@@ -1,4 +1,5 @@
 const logger = require('./logger');
+
 const AUDIT_ACTIONS = Object.freeze({
   USER_SIGNUP: 'USER_SIGNUP',
   USER_LOGIN: 'USER_LOGIN',
@@ -12,9 +13,10 @@ const AUDIT_ACTIONS = Object.freeze({
   NOTES_IMPORTED: 'NOTES_IMPORTED',
 });
 
-//  Records a user activity (who did what) as a structured log line.
-//  Never pass passwords or tokens in `meta`.
-
+/**
+ * Records a user activity (who did what) as a structured log line.
+ * Never pass passwords or tokens in `meta`.
+ */
 const audit = (req, action, meta = {}) => {
   const log = (req && req.log) || logger;
 
@@ -23,7 +25,7 @@ const audit = (req, action, meta = {}) => {
       ...meta,
       audit: true,
       action,
-      userId: req && req.user ? req.user.id : undefined,
+      userId: req && req.user ? req.user.id : meta.userId,
       requestId: req ? req.id : undefined,
     },
     `AUDIT ${action}`

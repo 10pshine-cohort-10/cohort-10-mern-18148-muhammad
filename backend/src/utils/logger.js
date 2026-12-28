@@ -1,9 +1,23 @@
-
 // @ts-check
 
 const path = require('path');
 const pino = require('pino');
 const config = require('../config');
+
+// Sensitive fields that must never appear in logs.
+const REDACT_PATHS = [
+  'req.headers.authorization',
+  'req.headers.cookie',
+  'res.headers["set-cookie"]',
+  'password',
+  'token',
+  'refreshToken',
+  '*.password',
+  '*.token',
+  '*.refreshToken',
+];
+
+const REDACT_CENSOR = '[Redacted]';
 
 /**
  * @typedef {'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'trace' | 'silent'} LogLevel
