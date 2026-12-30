@@ -15,6 +15,17 @@ const REQUIRED_VARS = [
 
 const ALLOWED_ENVS = ['development', 'test', 'production'];
 
+// Optional numeric variable: use the fallback when it is not set, fail fast when it is invalid.
+const intFromEnv = (name, fallback) => {
+  const raw = process.env[name];
+  if (raw === undefined || raw.trim() === '') return fallback;
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < 0) {
+    throw new Error(`Environment variable ${name} must be a non-negative integer`);
+  }
+  return value;
+};
+
 const toPositiveInt = (name) => {
   const value = Number(process.env[name]);
   if (!Number.isInteger(value) || value <= 0) {
@@ -45,6 +56,13 @@ const config = Object.freeze({
   logToFile: process.env.LOG_TO_FILE !== 'false',
   logDir: process.env.LOG_DIR || 'logs',
   clientUrl: process.env.CLIENT_URL,
+  // Number of reverse proxies in front of the app (0 = none). Needed for correct client IPs.
+  trustProxy: intFromEnv('TRUST_PROXY', 0),
+  rateLimit: Object.freeze({
+    windowMs: intFromEnv('RATE_LIMIT_WINDOW_MS', 15 * 60 * 1000),
+    max: intFromEnv('RATE_LIMIT_MAX', 100),
+    authMax: intFromEnv('AUTH_RATE_LIMIT_MAX', 5),
+  }),
   db: Object.freeze({
     host: process.env.DB_HOST,
     port: toPositiveInt('DB_PORT'),
