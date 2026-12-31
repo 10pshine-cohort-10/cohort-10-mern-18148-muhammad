@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router-dom';
+import MainLayout from '../layouts/MainLayout';
 import DashboardPage from '../pages/DashboardPage';
 import LoginPage from '../pages/LoginPage';
 import NoteEditorPage from '../pages/NoteEditorPage';
@@ -16,10 +17,12 @@ export default function AppRoutes() {
         <Route path="/signup" element={<SignupPage />} />
       </Route>
       <Route element={<ProtectedRoute />}>
-        <Route path="/" element={<DashboardPage />} />
-        <Route path="/notes/new" element={<NoteEditorPage />} />
-        <Route path="/notes/:id" element={<NoteEditorPage />} />
-        <Route path="/profile" element={<ProfilePage />} />
+        <Route element={<MainLayout />}>
+          <Route path="/" element={<DashboardPage />} />
+          <Route path="/notes/new" element={<NoteEditorPage />} />
+          <Route path="/notes/:id" element={<NoteEditorPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+        </Route>
       </Route>
       <Route path="*" element={<NotFound />} />
     </Routes>

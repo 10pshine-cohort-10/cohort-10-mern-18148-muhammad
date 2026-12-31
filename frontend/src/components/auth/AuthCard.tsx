@@ -31,7 +31,7 @@ export default function AuthCard({ title, serverError, footer, children }: AuthC
       </div>
       <p className="mt-4 text-center text-sm text-slate-600">
         {footer.text}{' '}
-        <Link to={footer.to} state={location} className="font-medium text-indigo-600 underline">
+        <Link to={footer.to} state={location} className="font-medium text-brand-600 underline">
           {footer.label}
         </Link>
       </p>
