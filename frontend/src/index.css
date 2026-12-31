@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-/* Theme: change the brand colour here and every screen follows. */
+/* Brand utilities use the indigo palette by default. */
 @theme {
   --color-brand-100: var(--color-indigo-100);
   --color-brand-200: var(--color-indigo-200);

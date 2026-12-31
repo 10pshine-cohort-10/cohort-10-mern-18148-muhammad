@@ -9,6 +9,7 @@ export default function NoteEditorPage() {
     <PlaceholderPage
       title={id ? `Edit note ${id}` : 'New note'}
       description="The rich text editor is added in PR-14."
+      links={[{ to: '/', label: 'Back to notes' }]}
     />
   );
 }

@@ -1,4 +1,3 @@
-
 const start = () => {
   let config;
   try {
@@ -16,11 +15,7 @@ const start = () => {
   const { testConnection, closeConnection } = require('./db/connection');
 
   const server = app.listen(config.port, () => {
-    logger.info(
-      { port: config.port, env: config.nodeEnv },
-      'Server started',
-      testConnection(),
-    );
+    logger.info({ port: config.port, env: config.nodeEnv }, 'Server started', testConnection());
   });
 
   registerProcessHandlers(server);
