@@ -19,8 +19,8 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
   static getDerivedStateFromError(error: Error): ErrorBoundaryState {
     return { error };
   }
-
-  componentDidCatch(error: Error, info: ErrorInfo) {
+  
+   componentDidCatch(error: Error, info: ErrorInfo) {
     // Real error reporting (for example Sentry) would be hooked in here.
     console.error('Unhandled UI error:', error, info.componentStack);
   }
@@ -30,8 +30,7 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
   render() {
     const { error } = this.state;
     if (!error) return this.props.children;
-
-    return (
+return (
       <main
         role="alert"
         className="mx-auto flex min-h-screen max-w-xl flex-col items-center justify-center gap-4 px-6 text-center"
